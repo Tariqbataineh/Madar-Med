@@ -1,4 +1,4 @@
-﻿using Nop.Core.Infrastructure;
+using Nop.Core.Infrastructure;
 using Nop.Web.Areas.Admin.Factories;
 using Nop.Web.Areas.Admin.Helpers;
 using Nop.Web.Framework.Factories;
@@ -18,6 +18,8 @@ public partial class NopStartup : INopStartup
     /// <param name="configuration">Configuration of the application</param>
     public virtual void ConfigureServices(IServiceCollection services, IConfiguration configuration)
     {
+        services.AddHttpClient();
+
         //installation localization service
         services.AddScoped<IInstallationLocalizationService, InstallationLocalizationService>();
 

@@ -1,13 +1,21 @@
+@using Microsoft.Extensions.Configuration
+@inject IConfiguration Configuration
 @using Nop.Core.Domain.Catalog
 @inject CatalogSettings catalogSettings
 @{
     Layout = "";
     var rtl = await Html.ShouldUseRtlThemeAsync();
+    if (Configuration.GetValue("MadarAssistant:Enabled", true))
+    {
+        NopHtml.AddCssFileParts("~/Themes/NabdMed/Content/css/madar-assistant.css", excludeFromBundle: true);
+        NopHtml.AddScriptParts(ResourceLocation.Footer, "~/Themes/NabdMed/Content/js/madar-assistant.js", excludeFromBundle: true);
+    }
     NopHtml.AppendCssFileParts($"~/Themes/DefaultClean/Content/css/styles{(rtl ? ".rtl" : "")}.css");
     NopHtml.AddCssFileParts("~/Themes/NabdMed/Content/css/madar-fonts.css", excludeFromBundle: true);
     NopHtml.AddCssFileParts("~/Themes/NabdMed/Content/css/madar-tokens.css", excludeFromBundle: true);
     NopHtml.AddCssFileParts("~/Themes/NabdMed/Content/css/nabd-med.css", excludeFromBundle: true);
     NopHtml.AddCssFileParts("~/Themes/NabdMed/Content/css/madar-ui.css", excludeFromBundle: true);
+    NopHtml.AddCssFileParts("~/Themes/NabdMed/Content/css/madar-pages.css", excludeFromBundle: true);
     NopHtml.AddCssFileParts("~/Themes/NabdMed/Content/css/madar-home.css", excludeFromBundle: true);
     NopHtml.AddScriptParts(ResourceLocation.Footer, "~/Themes/NabdMed/Content/js/madar-ui.js", excludeFromBundle: true);
     if (catalogSettings.DisplayAllPicturesOnCatalogPages)

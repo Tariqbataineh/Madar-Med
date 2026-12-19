@@ -3,10 +3,12 @@
     Layout = "_ColumnsOne";
     var ar = (await MadarWorkContext.GetWorkingLanguageAsync()).Rtl;
     var title = ar ? "أقسام مدار ميد" : "Shop by department";
+    var description = ar ? "اختار القسم اللي بناسب احتياجك أو تصفّح كل المنتجات." :
+        "Choose the department you need, or browse the full catalog.";
     NopHtml.AddTitleParts(title);
 }
 <section class="page madar-departments-page">
-    <div class="page-title"><h1>@title</h1></div>
+    @await Html.PartialAsync("_MadarPageHeading", (title, description, ar))
     <div class="madar-department-grid">
         @foreach (var department in MadarDepartment.All)
         {
@@ -15,5 +17,8 @@
                 <div><h2>@department.Title(ar)</h2><span class="madar-department-arrow">@await Html.PartialAsync("_MadarIcon", "arrow")</span></div>
             </a>
         }
+    </div>
+    <div class="madar-page-actions">
+        <a class="med-button" href="@Url.RouteUrl("MadarAllProducts")">@(ar ? "جميع المنتجات" : "All products")</a>
     </div>
 </section>

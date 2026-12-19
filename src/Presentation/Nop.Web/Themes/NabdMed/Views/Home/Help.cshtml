@@ -3,6 +3,8 @@
     Layout = "_ColumnsOne";
     var ar = (await MadarWorkContext.GetWorkingLanguageAsync()).Rtl;
     var title = ar ? "الأسئلة الشائعة" : "Frequently asked questions";
+    var description = ar ? "إجابات عن التوصيل والإرجاع وبطاقات الهدايا والخصومات." :
+        "Find answers about delivery, returns, gift cards and discount codes.";
     NopHtml.AddTitleParts(title);
     var items = new[]
     {
@@ -13,12 +15,18 @@
     };
 }
 <section class="page madar-help">
-    <div class="page-title"><h1>@title</h1></div>
+    @await Html.PartialAsync("_MadarPageHeading", (title, description, ar))
+    <div class="madar-support-layout">
     <div class="madar-help-list">
         @foreach (var (question, answer, path) in items)
         {
             <details><summary>@question @await Html.PartialAsync("_MadarIcon", "down")</summary><p>@answer</p><a href="@Url.Content($"~/{path}")">@(ar ? "عرض التفاصيل" : "View details")</a></details>
         }
-        <a class="madar-button" href="@Url.Content("~/contactus")">@(ar ? "تواصل معنا" : "Get in touch")</a>
+    </div>
+    <aside class="madar-support-card">
+        <h2>@(ar ? "عندك سؤال ثاني؟" : "Still need help?")</h2>
+        <p>@(ar ? "إذا سؤالك عن طلب، اذكر رقمه برسالتك." : "If your question is about an order, include the order number in your message.")</p>
+        <a class="med-button" href="@Url.RouteUrl(NopRouteNames.General.CONTACT_US)">@(ar ? "تواصل معنا" : "Get in touch")</a>
+    </aside>
     </div>
 </section>

@@ -1,0 +1,263 @@
+.madar-wishlist .madar-page-heading {
+    color: var(--madar-form);
+}
+
+.master-wrapper-content .madar-wishlist .page-title.madar-page-heading {
+    background: var(--madar-plum-gradient);
+    padding: clamp(20px, 3.2vw, 42px);
+}
+
+.madar-wishlist .madar-page-heading::before {
+    border-color: rgb(255 197 160 / 18%);
+}
+
+.master-wrapper-content .madar-wishlist .madar-page-heading h1,
+.madar-wishlist .madar-page-heading a {
+    color: white;
+}
+
+.madar-wishlist .madar-page-heading :is(p, .madar-page-crumb) {
+    color: var(--madar-lavender);
+}
+
+.madar-wishlist-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 275px), 1fr));
+    gap: clamp(14px, 2vw, 28px);
+    text-align: start;
+}
+
+.madar-wishlist-grid:has(> :only-child) {
+    grid-template-columns: minmax(0, 380px);
+}
+
+.madar-wishlist-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    position: relative;
+    border: 1px solid var(--madar-line);
+    border-radius: var(--madar-radius-large);
+    background: var(--madar-paper);
+    box-shadow: var(--madar-shadow);
+}
+
+.madar-wishlist-image {
+    display: grid;
+    place-items: center;
+    margin: 8px;
+    aspect-ratio: 1.48;
+    overflow: hidden;
+    border-radius: var(--madar-radius);
+    background: var(--madar-warm-gradient);
+}
+
+.madar-wishlist-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+    transition: transform var(--madar-duration) var(--madar-ease);
+}
+
+.madar-wishlist-image:hover img {
+    transform: scale(1.04);
+}
+
+.madar-wishlist-card-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 10px;
+    padding: 15px clamp(14px, 2vw, 22px) 18px;
+    overflow-wrap: anywhere;
+}
+
+.madar-wishlist-card:not(:has(.madar-wishlist-image)) .madar-wishlist-card-content {
+    padding-block-start: 28px;
+    padding-inline-end: 54px;
+}
+
+.madar-wishlist-sku {
+    align-self: flex-start;
+    padding: 4px 8px;
+    border-radius: var(--madar-radius-small);
+    background: var(--madar-form);
+    color: var(--madar-aubergine);
+    font: 700 12px/1.3 var(--madar-body);
+    white-space: nowrap;
+}
+
+.madar-wishlist-card h2 {
+    margin: 0;
+    color: var(--madar-deep);
+    font: 780 clamp(18px, 1.8vw, 25px)/1.3 var(--madar-headings);
+}
+
+.madar-wishlist-card h2 a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.madar-wishlist-pricing,
+.madar-wishlist-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.madar-wishlist-pricing {
+    align-items: end;
+    margin-block-start: auto;
+    padding-block-start: 5px;
+}
+
+.madar-wishlist-pricing span,
+.madar-wishlist-quantity label,
+.madar-wishlist-total span,
+.madar-wishlist-select,
+.madar-wishlist-move {
+    color: var(--madar-muted);
+    font-size: 13px;
+}
+
+.madar-wishlist-pricing strong,
+.madar-wishlist-quantity label {
+    display: block;
+    margin-block-start: 3px;
+}
+
+.madar-wishlist-pricing strong {
+    color: var(--madar-deep);
+    font-size: 20px;
+}
+
+.madar-wishlist-quantity :is(input, select) {
+    width: 68px;
+    min-height: 40px;
+    padding: 4px 8px;
+    text-align: center;
+    color: var(--madar-ink);
+    border: 1px solid var(--madar-field-line);
+    border-radius: var(--madar-radius-small);
+    background: var(--madar-paper);
+}
+
+.madar-wishlist-total {
+    padding-block: 9px;
+    border-block-start: 1px solid var(--madar-line);
+    color: var(--madar-aubergine);
+}
+
+.master-wrapper-content .madar-wishlist .madar-wishlist-add {
+    width: 100%;
+    min-height: 46px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    background: var(--madar-aubergine);
+    color: white;
+    border-radius: var(--madar-radius-small);
+}
+
+.master-wrapper-content .madar-wishlist .madar-wishlist-add:hover {
+    background: var(--madar-deep);
+}
+
+.madar-wishlist-add .madar-icon {
+    width: 19px;
+    height: 19px;
+}
+
+.madar-wishlist-remove {
+    position: absolute;
+    inset-block-start: 16px;
+    inset-inline-end: 16px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid var(--madar-line);
+    border-radius: 50%;
+    background: var(--madar-paper);
+    color: var(--madar-aubergine);
+    font-size: 25px;
+    line-height: 1;
+}
+
+.madar-wishlist-remove:hover {
+    color: var(--madar-danger);
+    border-color: var(--madar-danger);
+}
+
+.madar-wishlist-select {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: fit-content;
+    min-height: 28px;
+}
+
+.madar-wishlist-select input {
+    accent-color: var(--madar-aubergine);
+}
+
+.madar-wishlist-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-block: 0 18px;
+}
+
+.madar-wishlist-tools--actions {
+    margin-block: 22px;
+}
+
+.madar-wishlist-tab {
+    padding: 10px 14px;
+    border-radius: var(--madar-radius-small);
+    border: 1px solid var(--madar-line);
+    background: var(--madar-paper);
+    color: var(--madar-aubergine);
+}
+
+.madar-wishlist-tab[aria-current="page"] {
+    background: var(--madar-lavender);
+    font-weight: 750;
+}
+
+.madar-wishlist-share {
+    display: grid;
+    gap: 5px;
+    padding: 16px;
+    border: 1px solid var(--madar-line);
+    border-radius: var(--madar-radius);
+    background: var(--madar-form);
+    color: var(--madar-ink);
+    text-align: start;
+}
+
+.madar-wishlist-share a {
+    justify-self: start;
+    color: var(--madar-aubergine);
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+}
+
+.madar-wishlist-empty {
+    text-align: center;
+    padding-block: clamp(26px, 5vw, 65px);
+}
+
+.madar-wishlist-empty .madar-icon {
+    width: 32px;
+    height: 32px;
+    margin-block-end: 12px;
+    color: var(--madar-aubergine);
+}

@@ -24,7 +24,7 @@
     <section>
         <h2>@(ar ? "مدار ميد" : "Madar Med")</h2>
         <a href="@Url.Content("~/about-nabd-med")">@(ar ? "عن مدار ميد" : "About Madar Med")</a>
-        <a href="@Url.Content("~/contactus")">@(ar ? "تواصل معنا" : "Get in touch")</a>
+        <a href="@Url.RouteUrl(NopRouteNames.General.CONTACT_US)">@(ar ? "تواصل معنا" : "Get in touch")</a>
         <a href="@Url.RouteUrl(NopRouteNames.General.SITEMAP)">@(ar ? "خريطة المتجر" : "Sitemap")</a>
     </section>
 </footer>

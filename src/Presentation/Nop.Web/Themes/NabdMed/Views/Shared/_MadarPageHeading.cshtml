@@ -1,0 +1,14 @@
+@model (string Title, string Description, bool Arabic)
+
+<header class="page-title madar-page-heading">
+    <nav class="madar-page-crumb" aria-label="@(Model.Arabic ? "مسار الصفحة" : "Breadcrumb")">
+        <a href="@Url.RouteUrl(NopRouteNames.General.HOMEPAGE)">@(Model.Arabic ? "الرئيسية" : "Home")</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">@Model.Title</span>
+    </nav>
+    <h1>@Model.Title</h1>
+    @if (!string.IsNullOrWhiteSpace(Model.Description))
+    {
+        <p>@Model.Description</p>
+    }
+</header>

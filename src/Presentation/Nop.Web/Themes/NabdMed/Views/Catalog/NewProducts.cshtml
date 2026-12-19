@@ -1,0 +1,31 @@
+@model NewProductsModel
+@inject Nop.Core.IWorkContext MadarWorkContext
+@{
+    Layout = "_ColumnsTwo";
+    var ar = (await MadarWorkContext.GetWorkingLanguageAsync()).Rtl;
+    var title = ar ? "المنتجات الجديدة" : "New products";
+    var description = ar ? "شوف أحدث الإضافات إلى كتالوج مدار ميد." : "See the latest additions to the Madar Med catalog.";
+    NopHtml.AddTitleParts(title);
+    NopHtml.AppendPageCssClassParts("html-recently-added-products-page");
+    var catalogViewData = new ViewDataDictionary(ViewData);
+    catalogViewData["fetchUrl"] = Html.Raw(Url.RouteUrl(NopRouteNames.Ajax.GET_NEW_PRODUCTS));
+}
+<div class="page recently-added-products-page madar-catalog-page">
+    @await Html.PartialAsync("_MadarPageHeading", (title, description, ar))
+    <div class="page-body">
+        @if (Model.CatalogProductsModel.TotalItems > 0)
+        {
+            @await Html.PartialAsync("_CatalogSelectors", Model.CatalogProductsModel)
+            @await Html.PartialAsync("_CatalogProducts", Model.CatalogProductsModel, catalogViewData)
+            <a class="madar-feed-link" href="@Url.RouteUrl(NopRouteNames.Standard.NEW_PRODUCTS_RSS)">@T("Products.NewProducts.RSS")</a>
+        }
+        else
+        {
+            <section class="madar-page-card madar-catalog-empty">
+                <h2>@(ar ? "ما في منتجات جديدة معروضة حاليًا" : "No new products are listed right now")</h2>
+                <a class="med-button" href="@Url.RouteUrl("MadarAllProducts")">@(ar ? "تصفّح جميع المنتجات" : "Browse all products")</a>
+                <a class="madar-text-link" href="@Url.Content("~/departments")">@(ar ? "تصفّح الأقسام" : "Shop by department")</a>
+            </section>
+        }
+    </div>
+</div>

@@ -19,12 +19,13 @@ namespace Nop.Web.Infrastructure;
 
 internal static class NabdMedSetup
 {
-    private static readonly (string Slug, string Name, string Description, string Image)[] Departments =
+    private static readonly (string Slug, string Name, string Description, string Image, int ExpectedRows)[] Departments =
     [
-        ("vital-signs", "الأجهزة التشخيصية", "أجهزة قياس الضغط والسكر والحرارة ونسبة الأكسجين.", "monitoring.webp"),
-        ("respiratory-care", "العناية التنفسية", "أجهزة رذاذ ومرطّبات وملحقات للرعاية التنفسية.", "respiratory.webp"),
-        ("mobility-support", "الحركة وإعادة التأهيل", "كراسٍ متحركة ومشايات وعكازات وعصيّ للمساعدة على الحركة.", "mobility.webp"),
-        ("first-aid", "الإسعافات والمستهلكات", "حقائب إسعاف وضمادات وشاش وقفازات وكمامات.", "first-aid.webp")
+        ("vital-signs", "الأجهزة التشخيصية", "أجهزة قياس الضغط والسكر والحرارة ونسبة الأكسجين.", "monitoring.webp", 15),
+        ("respiratory-care", "العناية التنفسية", "أجهزة رذاذ، وأطقم غسيل الأنف، وملحقات للرعاية التنفسية.", "respiratory.webp", 15),
+        ("mobility-support", "الحركة وإعادة التأهيل", "كراسٍ متحركة ومشايات وعكازات وعصيّ للمساعدة على الحركة.", "mobility.webp", 15),
+        ("first-aid", "الإسعافات والعناية بالجروح", "حقائب إسعاف وضمادات وشاش وأشرطة طبية.", "first-aid.webp", 9),
+        ("medical-consumables", "المستهلكات الطبية", "قفازات نيتريل وكمامات للاستخدام اليومي.", "catalog-13.jpg", 6)
     ];
 
     public static async Task ApplyAsync(WebApplication app)
@@ -61,16 +62,17 @@ internal static class NabdMedSetup
             .Where(line => !string.IsNullOrWhiteSpace(line)).Select(line => line.Split('|')).ToArray();
 
         if (rows.Length != 60 || rows.Any(row => row.Length != 7) ||
-            Departments.Any(department => rows.Count(row => row[0] == department.Slug) != 15))
-            throw new InvalidOperationException("The catalog must contain 15 products in each of the four departments.");
+            Departments.Any(department => rows.Count(row => row[0] == department.Slug) != department.ExpectedRows))
+            throw new InvalidOperationException("The catalog does not match the expected product rows for each medical department.");
 
         var allCategories = await categories.GetAllCategoriesAsync(showHidden: true);
         var englishDepartments = new[]
         {
             ("Monitoring devices", "Blood pressure monitors, glucose meters, thermometers and pulse oximeters."),
-            ("Respiratory care", "Nebulisers, humidifiers and respiratory care accessories."),
+            ("Respiratory care", "Nebulisers, nasal rinse kits and respiratory care accessories."),
             ("Mobility and support", "Wheelchairs, rollators, crutches and walking canes."),
-            ("First aid and supplies", "First aid kits, gauze, dressings, gloves and masks.")
+            ("First aid and wound care", "First aid kits, bandages, gauze and medical tape."),
+            ("Medical consumables", "Nitrile gloves and disposable face masks in a range of sizes and styles.")
         };
         var departmentIds = new Dictionary<string, int>();
         var now = DateTime.UtcNow;
@@ -78,10 +80,13 @@ internal static class NabdMedSetup
         {
             var department = Departments[index];
             var category = allCategories.FirstOrDefault(item => item.Name == department.Name && item.ParentCategoryId == 0);
+            if (category is null && department.Slug == "first-aid")
+                category = allCategories.FirstOrDefault(item => item.Name == "الإسعافات والمستهلكات" && item.ParentCategoryId == 0);
+
             if (category is null)
             {
                 var picture = await pictures.InsertPictureAsync(await File.ReadAllBytesAsync(Path.Combine(assets, department.Image)),
-                    "image/webp", department.Slug, department.Name);
+                    Path.GetExtension(department.Image) == ".jpg" ? "image/jpeg" : "image/webp", department.Slug, department.Name);
                 category = new Category
                 {
                     Name = department.Name,
@@ -100,6 +105,13 @@ internal static class NabdMedSetup
                 await categories.InsertCategoryAsync(category);
             }
 
+            if (category.Name != department.Name)
+            {
+                category.Name = department.Name;
+                category.Description = $"<p>{department.Description}</p>";
+                await categories.UpdateCategoryAsync(category);
+            }
+
             await urls.SaveSlugAsync(category, department.Slug, 0);
             departmentIds.Add(department.Slug, category.Id);
             var (englishName, englishDescription) = englishDepartments[index];
@@ -114,11 +126,19 @@ internal static class NabdMedSetup
             var row = rows[index];
             var price = decimal.Parse(row[2], CultureInfo.InvariantCulture);
             var sku = $"NABD-{index + 1:000}";
+            if (sku is "NABD-020" or "NABD-021" or "NABD-022" or "NABD-027" or "NABD-029")
+                continue;
             var imageIndex = int.Parse(row[4], CultureInfo.InvariantCulture);
             var description = $"{row[3]}. صورة توضيحية لفئة المنتج.";
             var product = await EnsureProductAsync(products, categories, pictures, urls, assets, pictureIds, sku,
                 row[1], description, price, departmentIds[row[0]], $"catalog-{imageIndex:00}.jpg",
                 featured.Contains(index), false, now);
+            if (row[0] == "medical-consumables")
+            {
+                var mappings = await categories.GetProductCategoriesByProductIdAsync(product.Id, showHidden: true);
+                foreach (var previous in mappings.Where(mapping => mapping.CategoryId == departmentIds["first-aid"]))
+                    await categories.DeleteProductCategoryAsync(previous);
+            }
             var englishDescription = $"{row[6]}. Representative product image.";
             await localized.SaveLocalizedValueAsync(product, item => item.Name, row[5], english.Id);
             await localized.SaveLocalizedValueAsync(product, item => item.ShortDescription, englishDescription, english.Id);
@@ -223,7 +243,7 @@ internal static class NabdMedSetup
         storefront.AllowCustomerToSelectTheme = false;
         await settings.SaveSettingAsync(storefront);
 
-        app.Logger.LogInformation("Madar Med catalog provisioned with {Products} products across {Departments} departments, plus three gift cards.", rows.Length, departmentIds.Count);
+        app.Logger.LogInformation("Madar Med catalog provisioned with {Products} products across {Departments} departments, plus three gift cards.", rows.Length - 5, departmentIds.Count);
     }
 
     private static async Task<Product> EnsureProductAsync(IProductService products, ICategoryService categories,

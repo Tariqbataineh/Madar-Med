@@ -1,0 +1,54 @@
+@model SitemapModel
+@inject Nop.Core.IWorkContext MadarWorkContext
+@{
+    Layout = "_ColumnsOne";
+    var ar = (await MadarWorkContext.GetWorkingLanguageAsync()).Rtl;
+    var title = ar ? "خريطة المتجر" : "Sitemap";
+    var description = ar ? "دليل لصفحات المتجر والأقسام والمنتجات." : "Find storefront pages, departments and products.";
+    NopHtml.AddTitleParts(title);
+    NopHtml.AppendPageCssClassParts("html-sitemap-page");
+    var shopLinks = new[]
+    {
+        (ar ? "جميع المنتجات" : "All products", Url.RouteUrl("MadarAllProducts")),
+        (ar ? "الأقسام" : "Departments", Url.Content("~/departments")),
+        (ar ? "بطاقات الهدايا والعروض" : "Gift cards and offers", Url.Content("~/nabd-gifts")),
+        (ar ? "الأسئلة الشائعة" : "Help and FAQs", Url.Content("~/help"))
+    };
+}
+<div class="page sitemap-page madar-sitemap">
+    @await Html.PartialAsync("_MadarPageHeading", (title, description, ar))
+    <div class="page-body">
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.SitemapBefore, additionalData = Model })
+        <div class="madar-sitemap-grid">
+            <section class="madar-page-card">
+                <h2>@(ar ? "روابط المتجر" : "Store links")</h2>
+                <ul>
+                    @foreach (var (name, url) in shopLinks)
+                    {
+                        <li><a href="@url">@name</a></li>
+                    }
+                </ul>
+            </section>
+            @foreach (var group in Model.Items.GroupBy(item => item.GroupTitle))
+            {
+                <section class="madar-page-card">
+                    <h2>@group.Key</h2>
+                    <ul>
+                        @foreach (var item in group)
+                        {
+                            <li><a href="@item.Url">@item.Name</a></li>
+                        }
+                    </ul>
+                </section>
+            }
+        </div>
+        @{
+            var pager = Html.Pager(Model.PageModel).QueryParam("pagenumber");
+            if (!(await pager.IsEmpty()))
+            {
+                <div class="pager">@pager</div>
+            }
+        }
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.SitemapAfter, additionalData = Model })
+    </div>
+</div>

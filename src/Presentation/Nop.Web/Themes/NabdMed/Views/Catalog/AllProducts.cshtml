@@ -1,0 +1,18 @@
+@model CatalogProductsModel
+@inject Nop.Core.IWorkContext MadarWorkContext
+@{
+    Layout = "_ColumnsTwo";
+    var ar = (await MadarWorkContext.GetWorkingLanguageAsync()).Rtl;
+    var title = ar ? "جميع المنتجات" : "All products";
+    var description = ar ? "تصفّح أجهزة ومستلزمات الرعاية المنزلية وقارن الأسعار والمواصفات." :
+        "Explore our home care equipment and supplies, and compare prices and specifications.";
+    NopHtml.AddTitleParts(title);
+    NopHtml.AppendPageCssClassParts("html-category-page");
+}
+<div class="page category-page madar-catalog-page">
+    @await Html.PartialAsync("_MadarPageHeading", (title, description, ar))
+    <div class="page-body">
+        @await Html.PartialAsync("_CatalogSelectors", Model)
+        @await Html.PartialAsync("_CatalogProducts", Model)
+    </div>
+</div>

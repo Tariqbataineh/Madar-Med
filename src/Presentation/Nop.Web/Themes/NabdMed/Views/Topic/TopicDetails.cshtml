@@ -6,6 +6,7 @@
 
 @inject IWebHelper webHelper
 @inject SeoSettings seoSettings
+@inject Nop.Core.IWorkContext MadarWorkContext
 
 @{
     var isPopup = ViewBag.IsPopup ?? false;
@@ -98,6 +99,49 @@
 else if (!isPopup && !Model.IsPasswordProtected && Model.SystemName == "NabdMedAbout")
 {
     @await Html.PartialAsync("_MadarAbout", Model)
+}
+else if (!isPopup && !Model.IsPasswordProtected && Model.SystemName is "NabdMedShipping" or "ConditionsOfUse" or "PrivacyInfo")
+{
+    var ar = (await MadarWorkContext.GetWorkingLanguageAsync()).Rtl;
+    var title = Model.SystemName switch
+    {
+        "ConditionsOfUse" => ar ? "شروط الاستخدام" : "Terms of use",
+        "PrivacyInfo" => ar ? "سياسة الخصوصية" : "Privacy policy",
+        _ => Model.Title
+    };
+    var hasDefaultPolicy = Model.SystemName is "ConditionsOfUse" or "PrivacyInfo" &&
+        (string.IsNullOrWhiteSpace(Model.Body) ||
+         Model.Body.Trim() is "<p>Put your conditions of use information here. You can edit this in the admin site.</p>" or
+             "<p>Put your privacy policy information here. You can edit this in the admin site.</p>");
+    <article class="page madar-information-page" id="ph-topic">
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CustomerTopicDetailsTop, additionalData = Model })
+        @await Html.PartialAsync("_MadarPageHeading", (title, "", ar))
+        <div class="madar-support-layout">
+            <div class="page-body madar-page-card madar-prose">
+                @if (hasDefaultPolicy)
+                {
+                    @await Html.PartialAsync("_MadarStorePolicy", (Model.SystemName, ar))
+                }
+                else
+                {
+                    @Html.Raw(Model.Body)
+                }
+                @if (Model.SystemName == "NabdMedShipping")
+                {
+                    <h2>@(ar ? "كيف أتابع طلبي أو أطلب إرجاعه؟" : "Track an order or request a return")</h2>
+                    <p>@(ar ? "افتح تفاصيل الطلب من حسابك. إذا كان المنتج مؤهلًا للإرجاع، بيظهر خيار طلب الإرجاع في تفاصيل الطلب." :
+                        "Open the order details in your account. If the product is eligible, the return request option appears on that page.")</p>
+                    <a class="madar-text-link" href="@Url.RouteUrl(NopRouteNames.General.CUSTOMER_ORDERS)">@(ar ? "عرض طلباتي" : "View my orders")</a>
+                }
+            </div>
+            <aside class="madar-support-card">
+                <h2>@(ar ? "تحتاج مساعدة؟" : "Need help?")</h2>
+                <a class="med-button" href="@Url.RouteUrl(NopRouteNames.General.CONTACT_US)">@(ar ? "تواصل معنا" : "Get in touch")</a>
+                <a class="madar-support-link" href="@Url.Content("~/help")">@(ar ? "الأسئلة الشائعة" : "Help and FAQs")</a>
+            </aside>
+        </div>
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CustomerTopicDetailsBottom, additionalData = Model })
+    </article>
 }
 else
 {

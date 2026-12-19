@@ -1,0 +1,27 @@
+@model (string SystemName, bool Arabic)
+@{
+    var ar = Model.Arabic;
+}
+@if (Model.SystemName == "PrivacyInfo")
+{
+    <h2>@(ar ? "المعلومات اللي بتشاركها معنا" : "Information you share with us")</h2>
+    <p>@(ar ? "عند إنشاء حساب أو تقديم طلب، يطلب المتجر معلومات مثل اسمك وبريدك الإلكتروني وعنوان التوصيل. لما تراسلنا، بنستخدم تفاصيل رسالتك حتى نرد على استفسارك." :
+        "When you create an account or place an order, the store asks for information such as your name, email and delivery address. When you contact us, we use the details you send to answer your enquiry.")</p>
+    <h2>@(ar ? "السلة والحساب" : "Your cart and account")</h2>
+    <p>@(ar ? "يستخدم الموقع ملفات تعريف الارتباط لتشغيل تسجيل الدخول وتذكّر السلة وتفضيلات المتجر. تقدر تدير إعدادات ملفات تعريف الارتباط من متصفحك." :
+        "The site uses cookies to keep you signed in, remember your cart and store your preferences. You can manage cookies in your browser settings.")</p>
+    <h2>@(ar ? "أسئلة عن معلوماتك" : "Questions about your information")</h2>
+    <p>@(ar ? "لتحديث بيانات حسابك، افتح صفحة حسابي. إذا عندك طلب بخصوص بياناتك، تواصل معنا واذكر نوع الطلب." :
+        "To update your account details, open My account. If you have a request about your information, contact us and describe your request.")</p>
+}
+else
+{
+    <h2>@(ar ? "تصفّح المنتجات والطلب" : "Browsing and ordering")</h2>
+    <p>@(ar ? "راجع مواصفات المنتج والكمية والسعر الظاهر في السلة قبل إتمام الشراء. خيارات الشحن وتكلفتها بتظهر بعد إدخال عنوان التوصيل." :
+        "Review the product specifications, quantity and price shown in your cart before checkout. Shipping options and costs appear after you provide a delivery address.")</p>
+    <h2>@(ar ? "العروض وبطاقات الهدايا" : "Offers and gift cards")</h2>
+    <p>@(ar ? "أدخل الرمز في خانته بالسلة. راجع الإجمالي بعد تطبيق الرمز وقبل إتمام الدفع." :
+        "Enter your code in the relevant field in your cart. Review the updated total after applying the code and before paying.")</p>
+    <h2>@(ar ? "متابعة الطلب والإرجاع" : "Order support and returns")</h2>
+    <p><a href="@Url.Content("~/nabd-shipping")">@(ar ? "راجع معلومات الشحن والإرجاع" : "See shipping and returns information")</a></p>
+}

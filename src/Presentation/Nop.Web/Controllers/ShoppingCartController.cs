@@ -1639,6 +1639,8 @@ public partial class ShoppingCartController : BasePublicController
                 .Select(int.Parse)
                 .ToList()
             : new List<int>();
+        if (int.TryParse(form["updatecart"], out var cardItemToRemove) && cardItemToRemove > 0)
+            allIdsToRemove.Add(cardItemToRemove);
 
         //current warnings <cart item identifier, warnings>
         var innerWarnings = new Dictionary<int, IList<string>>();
@@ -1718,17 +1720,23 @@ public partial class ShoppingCartController : BasePublicController
         var allIdsToAdd = form.ContainsKey("addtocart")
             ? form["addtocart"].ToString().Split(_separator, StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToList()
             : [];
+        if (int.TryParse(form["addtocartbutton"], out var cardItemToAdd) && cardItemToAdd > 0)
+            allIdsToAdd = [cardItemToAdd];
         foreach (var sci in pageCart)
         {
             if (allIdsToAdd.Contains(sci.Id))
             {
                 var product = await _productService.GetProductByIdAsync(sci.ProductId);
+                var quantity = sci.Quantity;
+                if (cardItemToAdd == sci.Id && !customerGuid.HasValue &&
+                    int.TryParse(form[$"itemquantity{sci.Id}"], out var requestedQuantity) && requestedQuantity > 0)
+                    quantity = requestedQuantity;
 
                 var warnings = await _shoppingCartService.AddToCartAsync(customer,
                     product, ShoppingCartType.ShoppingCart,
                     store.Id,
                     sci.AttributesXml, sci.CustomerEnteredPrice,
-                    sci.RentalStartDateUtc, sci.RentalEndDateUtc, sci.Quantity, true);
+                    sci.RentalStartDateUtc, sci.RentalEndDateUtc, quantity, true);
                 if (!warnings.Any())
                     countOfAddedItems++;
                 if (_shoppingCartSettings.MoveItemsFromWishlistToCart && //settings enabled

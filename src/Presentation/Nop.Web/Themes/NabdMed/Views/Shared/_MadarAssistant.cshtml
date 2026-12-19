@@ -1,0 +1,37 @@
+@inject Nop.Core.IWorkContext WorkContext
+@{
+    var ar = (await WorkContext.GetWorkingLanguageAsync()).Rtl;
+}
+<aside class="madar-assistant" data-madar-assistant data-ar="@(ar ? "true" : "false")"
+       data-message-url="@Url.Content("~/madar-assistant/message")" aria-label="@(ar ? "مساعد مدار ميد" : "Madar Med assistant")">
+    <button type="button" class="madar-assistant-launch" aria-label="@(ar ? "اسأل مدار" : "Ask Madar")" aria-expanded="false" aria-controls="madar-assistant-panel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 5h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-6 4v-4H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/></svg>
+        <span>@(ar ? "اسأل مدار" : "Ask Madar")</span>
+    </button>
+    <section class="madar-assistant-panel" id="madar-assistant-panel" hidden>
+        <header class="madar-assistant-header">
+            <h2>@(ar ? "مساعد مدار ميد" : "Madar Med assistant")</h2>
+            <button type="button" data-assistant-close aria-label="@(ar ? "إغلاق المحادثة" : "Close chat")">×</button>
+        </header>
+        <div class="madar-assistant-log" role="log" aria-live="polite">
+            <p>@(ar ? "اسألني عن منتج أو سعره أو عروض المتجر، وبساعدك تضيفه للسلة." :
+                "Ask about products, prices or current offers. I can help add items to your cart.")</p>
+        </div>
+        <div class="madar-assistant-shortcuts">
+            <button type="button" data-prompt="@(ar ? "شو العروض الحالية؟" : "What offers are available?")">@(ar ? "العروض" : "Offers")</button>
+            <button type="button" data-prompt="@(ar ? "جهاز قياس ضغط" : "Blood pressure monitor")">@(ar ? "أجهزة الضغط" : "Blood pressure monitors")</button>
+            <a href="@Url.RouteUrl(NopRouteNames.General.CART)">@(ar ? "السلة" : "Cart")</a>
+        </div>
+        <form method="post" class="madar-assistant-form">
+            @Html.AntiForgeryToken()
+            <input maxlength="400" name="message" required autocomplete="off" type="text"
+                   placeholder="@(ar ? "اكتب سؤالك عن المتجر" : "Ask about the store")"
+                   aria-label="@(ar ? "رسالتك" : "Your message")">
+            <button type="submit">@(ar ? "إرسال" : "Send")</button>
+            <button type="button" hidden data-assistant-voice aria-pressed="false">
+                @(ar ? "محادثة صوتية" : "Voice chat")
+            </button>
+        </form>
+        <p class="madar-assistant-status" data-assistant-status role="status"></p>
+    </section>
+</aside>

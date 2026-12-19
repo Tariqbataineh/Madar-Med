@@ -1,0 +1,14 @@
+@using Microsoft.Extensions.Configuration
+@model List<RenderWidgetModel>
+@inject IConfiguration Configuration
+@{
+    var useMadarAssistant = Configuration.GetValue("MadarAssistant:Enabled", true);
+}
+@foreach (var widget in Model)
+{
+    if (useMadarAssistant && widget.WidgetViewComponent.Name == "WidgetsAsyntaiViewComponent")
+    {
+        continue;
+    }
+    @await Component.InvokeAsync(widget.WidgetViewComponent, widget.WidgetViewComponentArguments)
+}

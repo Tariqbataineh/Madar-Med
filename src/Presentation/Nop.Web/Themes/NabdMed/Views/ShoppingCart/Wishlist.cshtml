@@ -1,0 +1,243 @@
+@model WishlistModel
+@using Nop.Core.Domain.Catalog
+@using Nop.Core.Domain.Tax
+@using Nop.Services.Helpers
+@inject IWebHelper WebHelper
+@inject Nop.Core.IWorkContext MadarWorkContext
+@{
+    Layout = "_ColumnsOne";
+    var ar = (await MadarWorkContext.GetWorkingLanguageAsync()).Rtl;
+    var title = Model.IsEditable ? T("Wishlist").Text : string.Format(T("Wishlist.WishlistOf").Text, Model.CustomerFullname);
+    if (!string.IsNullOrWhiteSpace(Model.CustomWishlistName))
+    {
+        title = $"{title} · {Model.CustomWishlistName}";
+    }
+    var description = Model.IsEditable
+        ? ar ? "ارجع للمنتجات اللي حفظتها أو أضفها للسلة." : "Revisit the products you saved or add them to your cart."
+        : "";
+    var canManageLists = Model.IsEditable && Model.AllowMultipleWishlist;
+    var canEditList = canManageLists && Model.ListId > 0;
+    Guid? sharedCustomer = Model.IsEditable ? null : Model.CustomerGuid;
+    NopHtml.AddTitleParts(T("PageTitle.Wishlist").Text);
+    NopHtml.AppendPageCssClassParts("html-wishlist-page");
+    NopHtml.AddCssFileParts("~/Themes/NabdMed/Content/css/madar-wishlist.css", excludeFromBundle: true);
+}
+<div class="page wishlist-page madar-wishlist">
+    @await Html.PartialAsync("_MadarPageHeading", (title, description, ar))
+    <div class="page-body">
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.WishlistTop, additionalData = Model })
+
+        @if (canManageLists)
+        {
+            <nav class="madar-wishlist-tools" aria-label="@(ar ? "قوائم المفضلة" : "Wishlist lists")">
+                @if (Model.CustomWishlistItems.Any())
+                {
+                    <a class="madar-wishlist-tab" href="@Url.RouteUrl(NopRouteNames.General.WISHLIST)" aria-current="@(Model.ListId > 0 ? null : "page")">@T("Wishlist.Default")</a>
+                }
+                @foreach (var list in Model.CustomWishlistItems)
+                {
+                    <a class="madar-wishlist-tab" href="@Url.RouteUrl(NopRouteNames.General.WISHLIST, new { list = list.Id })" aria-current="@(Model.ListId == list.Id ? "page" : null)">@list.Name</a>
+                }
+                <button type="button" class="button-2" onclick="showAddWishlistModal(0)"><span aria-hidden="true">＋</span> @T("Wishlist.AddCustomWishlist")</button>
+            </nav>
+            @await Html.PartialAsync("_AddWishlistModal", 0)
+            @if (canEditList)
+            {
+                @await Html.PartialAsync("_RenameWishlistModal", (Model.ListId.GetValueOrDefault(), Model.CustomWishlistName))
+            }
+        }
+
+        @if (Model.Items.Count > 0)
+        {
+            @if (Model.Warnings.Count > 0)
+            {
+                <div class="message-error" role="alert">
+                    <ul>
+                        @foreach (var warning in Model.Warnings)
+                        {
+                            <li>@warning</li>
+                        }
+                    </ul>
+                </div>
+            }
+
+            <form asp-route="@NopRouteNames.General.WISHLIST" asp-route-list="@Model.ListId"
+                  asp-route-customerGuid="@sharedCustomer" method="post" id="wishlist-form">
+                @if (Model.IsEditable)
+                {
+                    <button type="submit" name="updatecart" hidden>@T("Wishlist.UpdateCart")</button>
+                }
+                <div class="madar-wishlist-grid">
+                    @foreach (var item in Model.Items)
+                    {
+                        var url = await NopUrl.RouteGenericUrlAsync<Product>(new { SeName = item.ProductSeName });
+                        var quantityId = $"wishlist-quantity-{item.Id}";
+                        <article class="madar-wishlist-card" aria-labelledby="wishlist-product-@item.Id">
+                            @if (Model.ShowProductImages)
+                            {
+                                <a class="madar-wishlist-image" href="@url" aria-hidden="true" tabindex="-1">
+                                    <img src="@(item.Picture.FullSizeImageUrl ?? item.Picture.ImageUrl)" alt="" loading="lazy" decoding="async" />
+                                </a>
+                            }
+                            <div class="madar-wishlist-card-content">
+                                @if (Model.ShowSku && !string.IsNullOrEmpty(item.Sku))
+                                {
+                                    <bdi class="madar-wishlist-sku" dir="ltr">@item.Sku</bdi>
+                                }
+                                <h2 id="wishlist-product-@item.Id"><a href="@url">@item.ProductName</a></h2>
+
+                                @if (!string.IsNullOrEmpty(item.AttributeInfo))
+                                {
+                                    <div class="attributes">@Html.Raw(item.AttributeInfo)</div>
+                                }
+                                @if (!string.IsNullOrEmpty(item.RecurringInfo))
+                                {
+                                    <div class="recurring-info">@Html.Raw(item.RecurringInfo)</div>
+                                }
+                                @if (!string.IsNullOrEmpty(item.RentalInfo))
+                                {
+                                    <div class="rental-info">@Html.Raw(item.RentalInfo)</div>
+                                }
+                                @if (Model.IsEditable && item.AllowItemEditing)
+                                {
+                                    var editUrl = WebHelper.ModifyQueryString(url, "updatecartitemid", item.Id.ToString());
+                                    editUrl = WebHelper.ModifyQueryString(editUrl, "customwishlistid", Model.ListId?.ToString() ?? "null");
+                                    <a class="madar-text-link" href="@editUrl">@T("Common.Edit")</a>
+                                }
+                                @if (item.Warnings.Count > 0)
+                                {
+                                    <div class="message-error">
+                                        <ul>
+                                            @foreach (var warning in item.Warnings)
+                                            {
+                                                <li>@Html.Raw(warning)</li>
+                                            }
+                                        </ul>
+                                    </div>
+                                }
+
+                                <div class="madar-wishlist-pricing">
+                                    <div>
+                                        <span>@T("ShoppingCart.UnitPrice")</span>
+                                        <strong><bdi>@item.UnitPrice</bdi></strong>
+                                    </div>
+                                    <div class="madar-wishlist-quantity">
+                                        <label for="@(Model.IsEditable ? quantityId : null)">@T("ShoppingCart.Quantity")</label>
+                                        @if (!Model.IsEditable)
+                                        {
+                                            <bdi>@item.Quantity</bdi>
+                                        }
+                                        else if (item.AllowedQuantities.Count > 0)
+                                        {
+                                            <select name="itemquantity@(item.Id)" id="@quantityId">
+                                                @foreach (var qty in item.AllowedQuantities)
+                                                {
+                                                    <option value="@qty.Value" selected="@qty.Selected">@qty.Text</option>
+                                                }
+                                            </select>
+                                        }
+                                        else
+                                        {
+                                            <input name="itemquantity@(item.Id)" id="@quantityId" type="number" min="1" step="1" value="@item.Quantity" />
+                                        }
+                                    </div>
+                                </div>
+                                <div class="madar-wishlist-total">
+                                    <span>@T("ShoppingCart.ItemTotal")</span>
+                                    <strong><bdi>@item.SubTotal</bdi></strong>
+                                </div>
+                                @if (!string.IsNullOrEmpty(item.Discount))
+                                {
+                                    <div class="discount">@T("ShoppingCart.ItemYouSave", item.Discount)</div>
+                                    @if (item.MaximumDiscountedQty.HasValue)
+                                    {
+                                        <div class="discount-additional-info">@T("ShoppingCart.MaximumDiscountedQty", item.MaximumDiscountedQty.Value)</div>
+                                    }
+                                }
+                                @if (Model.IsEditable && canManageLists && Model.CustomWishlistItems.Any())
+                                {
+                                    <label class="madar-wishlist-move" for="move-wishlist-@item.Id">@T("Wishlist.MoveToCustomWishlist")</label>
+                                    <select id="move-wishlist-@item.Id" class="custom-wishlist-dropdown"
+                                            onchange="AjaxCart.moveToCustomWishlist('@Url.RouteUrl(NopRouteNames.Ajax.MOVE_CART_TO_CUSTOM_WISHLIST)', @item.Id, this.value);">
+                                        <option value="0">@T("Wishlist.Default")</option>
+                                        @foreach (var list in Model.CustomWishlistItems)
+                                        {
+                                            <option value="@list.Id" selected="@(Model.ListId == list.Id)">@list.Name</option>
+                                        }
+                                    </select>
+                                }
+                                @if (Model.DisplayAddToCart)
+                                {
+                                    <button type="submit" name="addtocartbutton" value="@item.Id" class="button-1 madar-wishlist-add">
+                                        @await Html.PartialAsync("_MadarIcon", "bag")
+                                        @T("ShoppingCart.AddToCart")
+                                    </button>
+                                    <label class="madar-wishlist-select">
+                                        <input type="checkbox" name="addtocart" value="@item.Id" aria-label="@(ar ? $"اختيار {item.ProductName}" : $"Select {item.ProductName}")" />
+                                        @(ar ? "اختيار للإضافة الجماعية" : "Select for bulk add")
+                                    </label>
+                                }
+                            </div>
+                            @if (Model.IsEditable)
+                            {
+                                <button type="submit" name="updatecart" value="@item.Id" formnovalidate class="madar-wishlist-remove"
+                                        aria-label="@(ar ? $"إزالة {item.ProductName} من المفضلة" : $"Remove {item.ProductName} from wishlist")" title="@T("ShoppingCart.Remove")">×</button>
+                            }
+                        </article>
+                    }
+                </div>
+
+                @if (Model.DisplayTaxShippingInfo)
+                {
+                    var includesTax = await MadarWorkContext.GetTaxDisplayTypeAsync() == TaxDisplayType.IncludingTax;
+                    <div class="tax-shipping-info">
+                        @T(includesTax ? "Wishlist.TaxShipping.InclTax" : "Wishlist.TaxShipping.ExclTax", await NopUrl.RouteTopicUrlAsync("shippinginfo"))
+                    </div>
+                }
+
+                <div class="madar-wishlist-tools madar-wishlist-tools--actions">
+                    @if (Model.IsEditable)
+                    {
+                        <button type="submit" name="updatecart" id="updatecart" class="button-2">@T("Wishlist.UpdateCart")</button>
+                    }
+                    @if (Model.DisplayAddToCart)
+                    {
+                        <button type="submit" name="addtocartbutton" class="button-2">@(ar ? "أضف المحدد للسلة" : "Add selected to cart")</button>
+                    }
+                    @if (Model.IsEditable && Model.EmailWishlistEnabled)
+                    {
+                        <a class="button-2" href="@Url.RouteUrl(NopRouteNames.Standard.EMAIL_WISHLIST, new { wishlistId = Model.ListId })">@T("Wishlist.EmailAFriend")</a>
+                    }
+                </div>
+                <input type="hidden" name="listId" value="@Model.ListId" />
+            </form>
+        }
+        else
+        {
+            <section class="madar-page-card madar-wishlist-empty">
+                @await Html.PartialAsync("_MadarIcon", "heart")
+                <h2>@T("Wishlist.CartIsEmpty")</h2>
+                <a class="med-button" href="@Url.RouteUrl("MadarAllProducts")">@(ar ? "تصفّح المنتجات" : "Browse products")</a>
+            </section>
+        }
+
+        @if (canEditList)
+        {
+            var deleteUrl = Url.RouteUrl(NopRouteNames.Ajax.DELETE_CUSTOM_WISHLIST, new { wishlistId = Model.ListId });
+            <div class="madar-wishlist-tools">
+                <button type="button" class="button-2" onclick="showRenameWishlistModal(@Model.ListId)">@T("Wishlist.RenameCustomWishlist")</button>
+                <button type="button" class="button-2" data-delete-url="@deleteUrl" data-confirm="@T("Common.AreYouSure")"
+                        onclick="if (confirm(this.dataset.confirm)) AjaxCart.deleteCustomWishlist(this.dataset.deleteUrl);">@T("Wishlist.DeleteWishlist")</button>
+            </div>
+        }
+        @if (Model.IsEditable && Model.Items.Count > 0)
+        {
+            var shareUrl = Url.RouteUrl(NopRouteNames.General.WISHLIST, new { customerGuid = Model.CustomerGuid, list = Model.ListId }, WebHelper.GetCurrentRequestProtocol());
+            <div class="madar-wishlist-share">
+                <strong>@T("Wishlist.YourWishlistURL")</strong>
+                <a href="@shareUrl" dir="ltr">@shareUrl</a>
+            </div>
+        }
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.WishlistBottom, additionalData = Model })
+    </div>
+</div>

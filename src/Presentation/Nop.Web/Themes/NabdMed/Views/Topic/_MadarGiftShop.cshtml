@@ -2,7 +2,7 @@
 @inject Nop.Core.IWorkContext MedWorkContext
 @{
     var ar = (await MedWorkContext.GetWorkingLanguageAsync()).Rtl;
-    int[] values = [25, 50, 100];
+    var values = new[] { 25, 50, 100 };
     var amounts = ar ? new[] { "٢٥", "٥٠", "١٠٠" } : new[] { "25", "50", "100" };
     var arrow = ar ? "←" : "→";
 }
@@ -10,7 +10,7 @@
     @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CustomerTopicDetailsTop, additionalData = Model })
     <section class="madar-gift-hero" aria-labelledby="gift-title">
         <div class="madar-gift-intro">
-            <h1 id="gift-title">@(ar ? "بطاقات الهدايا" : "Gift cards")</h1>
+            <h1 id="gift-title">@(ar ? "بطاقات الهدايا والعروض" : "Gift cards and offers")</h1>
             <p>@(ar ? "اختر قيمة الهدية واترك للمستلم اختيار ما يحتاجه من مدار ميد." : "Choose a value and let them pick what they need from Madar Med.")</p>
             <a class="med-button" href="#gift-values">@(ar ? "اختر قيمة الهدية" : "Choose a gift card") <span aria-hidden="true">@arrow</span></a>
         </div>

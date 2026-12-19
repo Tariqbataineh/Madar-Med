@@ -1,3 +1,5 @@
+@using Microsoft.Extensions.Configuration
+@inject IConfiguration Configuration
 @inject Nop.Core.IWorkContext MadarWorkContext
 @{
     Layout = "_Root.Head";
@@ -26,3 +28,8 @@
 </div>
 @await Component.InvokeAsync(typeof(EuCookieLawViewComponent))
 @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.BodyEndHtmlTagBefore })
+
+@if (Configuration.GetValue("MadarAssistant:Enabled", true))
+{
+    @await Html.PartialAsync("_MadarAssistant")
+}
