@@ -208,3 +208,4 @@ src/Presentation/Nop.Web/wwwroot/sitemaps/*
 src/packages/*
 src/Tests/Nop.Tests/Connections.resxlocal-setup/*.exe
 local-setup/*.zip
+local-setup/*.exe
