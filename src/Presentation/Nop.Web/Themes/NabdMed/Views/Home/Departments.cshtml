@@ -1,0 +1,19 @@
+@inject Nop.Core.IWorkContext MadarWorkContext
+@{
+    Layout = "_ColumnsOne";
+    var ar = (await MadarWorkContext.GetWorkingLanguageAsync()).Rtl;
+    var title = ar ? "أقسام مدار ميد" : "Shop by department";
+    NopHtml.AddTitleParts(title);
+}
+<section class="page madar-departments-page">
+    <div class="page-title"><h1>@title</h1></div>
+    <div class="madar-department-grid">
+        @foreach (var department in MadarDepartment.All)
+        {
+            <a class="madar-department" href="@Url.Content($"~/{department.Slug}")">
+                <img src="@Url.Content($"~/Themes/NabdMed/Content/images/{department.Image}")" alt="" width="384" height="384" loading="lazy" />
+                <div><h2>@department.Title(ar)</h2><span class="madar-department-arrow">@await Html.PartialAsync("_MadarIcon", "arrow")</span></div>
+            </a>
+        }
+    </div>
+</section>

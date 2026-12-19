@@ -1,0 +1,35 @@
+:host {
+    --chat-paper: var(--madar-paper, #fffdfb);
+    --chat-ink: var(--madar-ink, #2b1a30);
+    --chat-plum: var(--madar-aubergine, #39143e);
+    --chat-border: var(--madar-line, #e8e0e6);
+    --chat-soft: var(--madar-lavender, #e9dfef);
+}
+.mccs-chat-trigger { background: var(--chat-plum)!important; border: 2px solid #fff8f4!important; border-radius: 50%!important; box-shadow: 0 10px 24px #39143e38!important; }
+.mccs-chat-trigger:focus-visible { outline: 2px solid var(--madar-focus,#814986); outline-offset: 2px; }
+.mccs-chat-container {
+    border: 1px solid var(--chat-border)!important;
+    border-radius: 20px!important;
+    background: var(--chat-paper)!important;
+    color: var(--chat-ink)!important;
+    box-shadow: 0 20px 54px #39143e30!important;
+    font-family: var(--madar-font, system-ui)!important;
+    overflow: hidden;
+}
+.mccs-chat-header { background: linear-gradient(140deg,#39143e,#54235d)!important; color: #fff!important; }
+.mccs-chat-header-info, .mccs-chat-header-info * { color: inherit; }
+.mccs-chat-messages { background: #faf6f2!important; }
+.mccs-message.mccs-received, .mccs-received .mccs-message-content { color: var(--chat-ink); }
+.mccs-message.mccs-sent, .mccs-sent .mccs-message-content { border-radius: 14px; }
+.mccs-chat-input { background: var(--chat-paper)!important; border-top: 1px solid var(--chat-border)!important; }
+.mccs-chat-input textarea { font: inherit; color: var(--chat-ink); }
+#mccs-submit-btn, .mccs-input-submit { background: var(--chat-plum)!important; color: #fff!important; }
+.mccs-close-button:focus-visible, .mccs-chat-input :is(button,textarea):focus-visible { outline: 2px solid var(--madar-focus,#814986); outline-offset: 2px; }
+.mccs-notification-bubble, .mccs-mobile-notification, .mccs-auto-trigger-bubble, #mccs-global-close-btn { display: none!important; }
+@media (max-width: 767px) {
+    .mccs-chat-trigger { width: 54px!important; height: 54px!important; }
+    .mccs-chat-container { width: min(100vw - 16px,420px)!important; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .mccs-chat-trigger, .mccs-chat-container, .mccs-typing-indicator, .mccs-stt-wave-bar { animation: none!important; transition: none!important; }
+}

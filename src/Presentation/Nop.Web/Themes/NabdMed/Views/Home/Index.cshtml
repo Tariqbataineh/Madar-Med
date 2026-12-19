@@ -1,0 +1,77 @@
+@inject Nop.Core.IWorkContext MadarWorkContext
+@inject Nop.Services.Discounts.IDiscountService Discounts
+@{
+    Layout = "_ColumnsOne";
+    var ar = (await MadarWorkContext.GetWorkingLanguageAsync()).Rtl;
+    NopHtml.AddTitleParts(ar ? "مدار ميد | مستلزمات الرعاية المنزلية" : "Madar Med | Medical supplies for home care");
+    NopHtml.AppendPageCssClassParts("html-home-page");
+    var offer = (await Discounts.GetAllDiscountsAsync(couponCode: "NABD10"))
+        .FirstOrDefault(discount => discount.RequiresCouponCode && discount.UsePercentage && discount.DiscountPercentage > 0);
+    var careLinks = new[]
+    {
+        ("vital-signs", "تابع قياساتك الصحية", "Monitor your health"),
+        ("respiratory-care", "تسوّق مستلزمات التنفّس", "Support easier breathing"),
+        ("mobility-support", "تسوّق وسائل المساعدة على الحركة", "Improve everyday mobility")
+    };
+}
+<div class="page home-page med-home madar-home">
+    <section class="madar-hero" aria-labelledby="madar-hero-title">
+        <div class="madar-hero-copy">
+            <h1 id="madar-hero-title">@(ar ? "رعاية أقرب إليك." : "Care, made closer.")</h1>
+            <p>@(ar ? "مستلزمات طبية للصحة والراحة اليومية في البيت." : "Medical supplies for everyday health and comfort at home.")</p>
+            <div class="madar-actions">
+                <a class="madar-button" href="@Url.RouteUrl("MadarAllProducts")">@(ar ? "تسوّق المستلزمات الطبية" : "Shop medical supplies") @await Html.PartialAsync("_MadarIcon", "arrow")</a>
+                <a class="madar-button madar-button--outline" href="#departments">@(ar ? "استكشف الأقسام" : "Explore departments") @await Html.PartialAsync("_MadarIcon", "arrow")</a>
+            </div>
+        </div>
+        <img class="madar-hero-photo" src="~/Themes/NabdMed/Content/images/madar-editorial-hero.webp" alt="" width="1536" height="1024" fetchpriority="high" />
+    </section>
+
+    <section class="madar-department-grid" id="departments" aria-label="@(ar ? "أقسام المتجر" : "Shop by department")">
+        @foreach (var department in MadarDepartment.All)
+        {
+            <a class="madar-department" href="@Url.Content($"~/{department.Slug}")">
+                <img src="@Url.Content($"~/Themes/NabdMed/Content/images/{department.Image}")" alt="" width="384" height="384" loading="lazy" />
+                <div><h2>@department.Title(ar)</h2><span class="madar-department-arrow">@await Html.PartialAsync("_MadarIcon", "arrow")</span></div>
+            </a>
+        }
+    </section>
+
+    @await Component.InvokeAsync(typeof(MadarFeaturedViewComponent), new { department = Context.Request.Query["department"].ToString() })
+
+    <section class="madar-care" aria-labelledby="madar-care-title">
+        <div class="madar-care-story">
+            <img src="~/Themes/NabdMed/Content/images/madar-editorial-care.webp" alt="" width="1536" height="1024" loading="lazy" />
+            <h2 id="madar-care-title">@(ar ? "اختَر الرعاية المناسبة لبيتك." : "Find the right care for your home.")</h2>
+        </div>
+        <ul class="madar-care-links">
+            @foreach (var (slug, arabic, english) in careLinks)
+            {
+                <li><a href="@Url.Content($"~/{slug}")">@(ar ? arabic : english) @await Html.PartialAsync("_MadarIcon", "chevron")</a></li>
+            }
+        </ul>
+    </section>
+
+    <section class="madar-promotions" aria-label="@(ar ? "الهدايا والعروض" : "Gifts and offers")">
+        <article class="madar-home-gift">
+            <img src="~/Themes/NabdMed/Content/images/madar-gifts.webp" alt="" width="1536" height="1024" loading="lazy" />
+            <div>
+                <h2>@(ar ? "أهدِ رعاية أفضل." : "Give the gift of better care.")</h2>
+                <p>@(ar ? "بطاقة هدايا مدار ميد" : "Madar Med Gift Card")</p>
+                <a class="madar-button madar-button--peach" href="@Url.Content("~/nabd-gifts")">@(ar ? "اختر بطاقة هدية" : "Choose a gift card") @await Html.PartialAsync("_MadarIcon", "arrow")</a>
+            </div>
+        </article>
+        @if (offer != null)
+        {
+            var percent = offer.DiscountPercentage.ToString("0.##", CultureInfo.CurrentUICulture);
+            <article class="madar-home-offer">
+                <h2>@(ar ? $"خصم {percent}٪ على طلبك" : $"{percent}% off your order")</h2>
+                <p>@(ar ? "أدخل الكود في سلة التسوق." : "Enter the code in your cart.")</p>
+                <button type="button" class="madar-copy-code" data-copy-code="@offer.CouponCode" data-copy-ok="@(ar ? "تم النسخ" : "Copied")" data-copy-error="@(ar ? "حدّد الكود لنسخه" : "Select the code to copy it")" aria-label="@(ar ? $"نسخ رمز الخصم {offer.CouponCode}" : $"Copy discount code {offer.CouponCode}")">
+                    <bdi>@offer.CouponCode</bdi>@await Html.PartialAsync("_MadarIcon", "copy")
+                </button>
+                <span class="madar-copy-status" role="status"></span>
+            </article>
+        }
+    </section>
+</div>

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Nop.Plugin.Widgets.Asyntai</AssemblyName>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Reference Include="Nop.Core"><HintPath>C:\Users\user\Downloads\nopCommerce_5.00.2_Source\src\Presentation\Nop.Web\bin\Debug\net10.0\Nop.Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Nop.Data"><HintPath>C:\Users\user\Downloads\nopCommerce_5.00.2_Source\src\Presentation\Nop.Web\bin\Debug\net10.0\Nop.Data.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Nop.Services"><HintPath>C:\Users\user\Downloads\nopCommerce_5.00.2_Source\src\Presentation\Nop.Web\bin\Debug\net10.0\Nop.Services.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Nop.Web.Framework"><HintPath>C:\Users\user\Downloads\nopCommerce_5.00.2_Source\src\Presentation\Nop.Web\bin\Debug\net10.0\Nop.Web.Framework.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Nop.Web"><HintPath>C:\Users\user\Downloads\nopCommerce_5.00.2_Source\src\Presentation\Nop.Web\bin\Debug\net10.0\Nop.Web.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

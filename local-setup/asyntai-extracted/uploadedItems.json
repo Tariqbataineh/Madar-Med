@@ -1,0 +1,14 @@
+[
+  {
+    "Type": "Plugin",
+    "SupportedVersion": "4.90",
+    "DirectoryPath": "4.90/Widgets.Asyntai/",
+    "SystemName": "Widgets.Asyntai"
+  },
+  {
+    "Type": "Plugin",
+    "SupportedVersion": "5.00",
+    "DirectoryPath": "5.00/Widgets.Asyntai/",
+    "SystemName": "Widgets.Asyntai"
+  }
+]

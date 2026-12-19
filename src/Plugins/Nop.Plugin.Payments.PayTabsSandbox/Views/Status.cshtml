@@ -1,0 +1,19 @@
+@using Nop.Core.Http
+@model Nop.Plugin.Payments.PayTabsSandbox.PayTabsSandboxStatusPage
+@{
+    Layout = "_ColumnsOne";
+}
+<section class="page madar-payment-result" aria-labelledby="madar-payment-result-title" data-payment-state="@Model.State">
+    <div class="madar-state-indicator" aria-hidden="true"></div>
+    <h1 id="madar-payment-result-title">@Model.Title</h1>
+    <p>@Model.Description</p>
+    <p><bdi>#@Model.OrderNumber</bdi></p>
+    <div class="madar-actions">
+        <a class="madar-button" href="@Url.RouteUrl(NopRouteNames.Standard.ORDER_DETAILS, new { orderId = Model.OrderId })">@(Model.Arabic ? "تفاصيل الطلب" : "View order details")</a>
+        @if (Model.State == "pending")
+        {
+            <a class="madar-button madar-button--outline" href="@Url.Action("Status", "PayTabsSandbox", new { orderGuid = Model.OrderGuid })">@(Model.Arabic ? "حدّث حالة الدفع" : "Check status again")</a>
+        }
+        <a class="madar-button madar-button--outline" href="@Url.RouteUrl(NopRouteNames.General.HOMEPAGE)">@(Model.Arabic ? "العودة للمتجر" : "Return to store")</a>
+    </div>
+</section>

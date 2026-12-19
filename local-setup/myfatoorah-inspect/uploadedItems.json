@@ -1,0 +1,30 @@
+[
+  {
+    "Type": "Plugin",
+    "SystemName": "Payments.MyFatoorah",
+    "SupportedVersion": "4.30",
+    "DirectoryPath": "Payments.MyFatoorah/nopCommerce-4.30/Payments.MyFatoorah/",
+    "SourceDirectoryPath": ""
+  },
+  {
+    "Type": "Plugin",
+    "SystemName": "Payments.MyFatoorah",
+    "SupportedVersion": "4.40",
+    "DirectoryPath": "Payments.MyFatoorah/nopCommerce-4.40/Payments.MyFatoorah/",
+    "SourceDirectoryPath": ""
+  },
+  {
+    "Type": "Plugin",
+    "SystemName": "Payments.MyFatoorah",
+    "SupportedVersion": "4.50",
+    "DirectoryPath": "Payments.MyFatoorah/nopCommerce-4.50/Payments.MyFatoorah/",
+    "SourceDirectoryPath": ""
+  },
+  {
+    "Type": "Plugin",
+    "SystemName": "Payments.MyFatoorah",
+    "SupportedVersion": "4.60",
+    "DirectoryPath": "Payments.MyFatoorah/nopCommerce-4.60/Payments.MyFatoorah/",
+    "SourceDirectoryPath": ""
+  }
+]

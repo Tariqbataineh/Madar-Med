@@ -1,0 +1,11 @@
+{
+  "Group": "Payment methods",
+  "FriendlyName": "PayTabs Sandbox (Jordan)",
+  "SystemName": "Payments.PayTabsSandbox",
+  "Version": "5.00.1",
+  "SupportedVersions": ["5.00"],
+  "Author": "Madar Med",
+  "DisplayOrder": 0,
+  "FileName": "Nop.Plugin.Payments.PayTabsSandbox.dll",
+  "Description": "PayTabs hosted checkout for test profiles and JOD only."
+}

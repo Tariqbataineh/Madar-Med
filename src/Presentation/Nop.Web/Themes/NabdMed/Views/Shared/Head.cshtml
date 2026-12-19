@@ -1,0 +1,20 @@
+@using Nop.Core.Domain.Catalog
+@inject CatalogSettings catalogSettings
+@{
+    Layout = "";
+    var rtl = await Html.ShouldUseRtlThemeAsync();
+    NopHtml.AppendCssFileParts($"~/Themes/DefaultClean/Content/css/styles{(rtl ? ".rtl" : "")}.css");
+    NopHtml.AddCssFileParts("~/Themes/NabdMed/Content/css/madar-fonts.css", excludeFromBundle: true);
+    NopHtml.AddCssFileParts("~/Themes/NabdMed/Content/css/madar-tokens.css", excludeFromBundle: true);
+    NopHtml.AddCssFileParts("~/Themes/NabdMed/Content/css/nabd-med.css", excludeFromBundle: true);
+    NopHtml.AddCssFileParts("~/Themes/NabdMed/Content/css/madar-ui.css", excludeFromBundle: true);
+    NopHtml.AddCssFileParts("~/Themes/NabdMed/Content/css/madar-home.css", excludeFromBundle: true);
+    NopHtml.AddScriptParts(ResourceLocation.Footer, "~/Themes/NabdMed/Content/js/madar-ui.js", excludeFromBundle: true);
+    if (catalogSettings.DisplayAllPicturesOnCatalogPages)
+    {
+        NopHtml.AppendCssFileParts("~/lib_npm/swiper/swiper-bundle.min.css");
+    }
+    NopHtml.AppendCssFileParts("~/lib_npm/jquery-ui-dist/jquery-ui.min.css");
+}
+
+<link rel="icon" type="image/png" href="@Url.Content("~/Themes/NabdMed/Content/images/madar-favicon.png")" />

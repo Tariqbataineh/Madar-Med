@@ -1,0 +1,16 @@
+@inject Nop.Core.IWorkContext MadarWorkContext
+@{
+    Layout = "_ColumnsOne";
+    NopHtml.AddTitleParts(T("PageTitle.PageNotFound").Text);
+    NopHtml.AppendPageCssClassParts("html-not-found-page");
+    var ar = (await MadarWorkContext.GetWorkingLanguageAsync()).Rtl;
+}
+<section class="page madar-payment-result not-found-page" aria-labelledby="not-found-title">
+    <bdi>404</bdi>
+    <h1 id="not-found-title">@T("PageTitle.PageNotFound")</h1>
+    @await Component.InvokeAsync(typeof(TopicBlockViewComponent), new { systemName = "PageNotFound" })
+    <div class="madar-actions">
+        <a class="madar-button" href="@Url.RouteUrl(NopRouteNames.General.HOMEPAGE)">@(ar ? "العودة للمتجر" : "Return to store")</a>
+        <a class="madar-button madar-button--outline" href="@Url.Content("~/departments")">@(ar ? "استكشف الأقسام" : "Explore departments")</a>
+    </div>
+</section>

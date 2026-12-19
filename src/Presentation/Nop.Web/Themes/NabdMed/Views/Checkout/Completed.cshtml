@@ -1,0 +1,61 @@
+@model CheckoutCompletedModel
+@using Nop.Core.Domain.Payments
+@using Nop.Core.Domain.Shipping
+@inject Nop.Services.Orders.IOrderService Orders
+@inject Nop.Services.Directory.ICurrencyService Currencies
+@inject Nop.Services.Catalog.IPriceFormatter PriceFormatter
+@inject Nop.Services.Localization.ILocalizationService Localizer
+@inject Nop.Core.IWorkContext MadarWorkContext
+@{
+    Layout = "_ColumnsOne";
+
+    NopHtml.AddTitleParts(T("PageTitle.Checkout").Text);
+    NopHtml.AppendPageCssClassParts("html-checkout-page");
+    NopHtml.AppendPageCssClassParts("html-order-completed-page");
+
+    var isArabic = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var orderDetailsUrl = Url.RouteUrl(NopRouteNames.Standard.ORDER_DETAILS, new { orderID = Model.OrderId });
+    var homeUrl = Url.RouteUrl(NopRouteNames.General.HOMEPAGE);
+    var order = await Orders.GetOrderByIdAsync(Model.OrderId);
+    var paid = order?.PaymentStatus == PaymentStatus.Paid;
+    var language = await MadarWorkContext.GetWorkingLanguageAsync();
+    var orderTotal = order is null ? null : await PriceFormatter.FormatPriceAsync(
+        Currencies.ConvertCurrency(order.OrderTotal, order.CurrencyRate), true, order.CustomerCurrencyCode, false, language.Id);
+}
+<div class="page checkout-page order-completed-page madar-order-done">
+    @if (!Model.OnePageCheckoutEnabled)
+    {
+        @await Component.InvokeAsync(typeof(CheckoutProgressViewComponent), new { step = CheckoutProgressStep.Complete })
+    }
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CheckoutCompletedTop, additionalData = Model })
+
+    <section class="madar-order-done__card" aria-labelledby="order-done-title">
+        <div class="madar-order-done__badge" aria-hidden="true">
+            @await Html.PartialAsync("_MadarIcon", "bag")
+        </div>
+
+        <h1 id="order-done-title" class="madar-order-done__title">@T("Checkout.ThankYou")</h1>
+        <p class="madar-order-done__lead">@(paid ? (isArabic ? "تم تأكيد الدفع واستلام طلبك." : "Payment confirmed. Your order has been received.") : (isArabic ? "استلمنا طلبك. يمكنك متابعة حالة الدفع من تفاصيله." : "We received your order. You can check its payment status in the order details."))</p>
+
+        <div class="madar-order-done__number">
+            <span>@T("Checkout.OrderNumber")</span>
+            <strong dir="ltr">#@Model.CustomOrderNumber</strong>
+        </div>
+
+        @if (order is not null)
+        {
+            <dl class="madar-order-facts">
+                <div><dt>@(paid ? (isArabic ? "المبلغ المدفوع" : "Amount paid") : (isArabic ? "إجمالي الطلب" : "Order total"))</dt><dd><bdi>@orderTotal</bdi></dd></div>
+                <div><dt>@(isArabic ? "حالة الدفع" : "Payment status")</dt><dd>@await Localizer.GetLocalizedEnumAsync(order.PaymentStatus, language.Id)</dd></div>
+                <div><dt>@(isArabic ? "التوصيل" : "Delivery")</dt><dd>@(order.ShippingStatus == ShippingStatus.ShippingNotRequired ? (isArabic ? "غير مطلوب" : "Not required") : order.ShippingMethod)</dd></div>
+            </dl>
+        }
+
+        <div class="madar-order-done__actions">
+            <a class="button-1 madar-order-done__primary" href="@orderDetailsUrl">@(isArabic ? "عرض تفاصيل الطلب" : "View order details")</a>
+            <a class="madar-order-done__secondary order-completed-continue-button" href="@homeUrl">@T("Checkout.ThankYou.Continue")</a>
+        </div>
+    </section>
+
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CheckoutCompletedBottom, additionalData = Model })
+</div>

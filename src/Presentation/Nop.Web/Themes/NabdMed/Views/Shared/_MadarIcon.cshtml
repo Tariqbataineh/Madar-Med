@@ -1,0 +1,33 @@
+@model string
+<svg class="madar-icon madar-icon--@Model" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    @switch (Model)
+    {
+        case "account":
+            <circle cx="12" cy="7" r="3.5" /><path d="M4.5 21v-1.5a7.5 7.5 0 0 1 15 0V21" />
+            break;
+        case "heart":
+            <path d="M20.8 9c0 4-4.8 7.4-8.8 11-4-3.6-8.8-7-8.8-11a4.6 4.6 0 0 1 8.8-2.1A4.6 4.6 0 0 1 20.8 9Z" />
+            break;
+        case "bag":
+            <path d="M5 7h14l1.5 14h-17L5 7Z M9 9V5a3 3 0 1 1 6 0v4" />
+            break;
+        case "arrow":
+            <path d="M4 12h15m-6-6 6 6-6 6" />
+            break;
+        case "chevron":
+            <path d="m9 6 6 6-6 6" />
+            break;
+        case "down":
+            <path d="m6 9 6 6 6-6" />
+            break;
+        case "copy":
+            <rect x="8" y="8" width="12" height="13" rx="2" /><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2" />
+            break;
+        case "compare":
+            <path d="M8 6v12M4 10l4-4 4 4m4-4v12m-4-4 4 4 4-4" />
+            break;
+        case "search":
+            <circle cx="10.5" cy="10.5" r="5.5" /><path d="m15 15 5 5" />
+            break;
+    }
+</svg>

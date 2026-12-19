@@ -1,0 +1,30 @@
+@inject Nop.Core.IWorkContext MadarWorkContext
+@{
+    var ar = (await MadarWorkContext.GetWorkingLanguageAsync()).Rtl;
+}
+<footer class="med-footer madar-footer">
+    <section>
+        @await Html.PartialAsync("_MadarBrand")
+        <p>@(ar ? "أجهزة ومستلزمات للرعاية المنزلية اليومية." : "Equipment and supplies for everyday home care.")</p>
+    </section>
+    <section>
+        <h2>@(ar ? "المتجر" : "Shop")</h2>
+        <a href="@Url.RouteUrl("MadarAllProducts")">@(ar ? "جميع المنتجات" : "All products")</a>
+        <a href="@Url.Content("~/departments")">@(ar ? "الأقسام" : "Departments")</a>
+        <a href="@Url.Content("~/nabd-gifts")">@(ar ? "بطاقات الهدايا والعروض" : "Gift cards and offers")</a>
+        <a href="@Url.RouteUrl(NopRouteNames.General.NEW_PRODUCTS)">@(ar ? "المنتجات الجديدة" : "New products")</a>
+    </section>
+    <section>
+        <h2>@(ar ? "الدعم" : "Support")</h2>
+        <a href="@Url.Content("~/help")">@(ar ? "الأسئلة الشائعة" : "Help and FAQs")</a>
+        <a href="@Url.Content("~/nabd-shipping")">@(ar ? "الشحن والإرجاع" : "Shipping and returns")</a>
+        <a href="@(await NopUrl.RouteTopicUrlAsync("conditionsofuse"))">@(ar ? "شروط الاستخدام" : "Terms of use")</a>
+        <a href="@(await NopUrl.RouteTopicUrlAsync("privacyinfo"))">@(ar ? "الخصوصية" : "Privacy policy")</a>
+    </section>
+    <section>
+        <h2>@(ar ? "مدار ميد" : "Madar Med")</h2>
+        <a href="@Url.Content("~/about-nabd-med")">@(ar ? "عن مدار ميد" : "About Madar Med")</a>
+        <a href="@Url.Content("~/contactus")">@(ar ? "تواصل معنا" : "Get in touch")</a>
+        <a href="@Url.RouteUrl(NopRouteNames.General.SITEMAP)">@(ar ? "خريطة المتجر" : "Sitemap")</a>
+    </section>
+</footer>

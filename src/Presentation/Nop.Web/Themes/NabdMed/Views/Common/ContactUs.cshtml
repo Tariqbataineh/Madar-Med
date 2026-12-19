@@ -1,0 +1,110 @@
+@model ContactUsModel
+@{
+    Layout = "_ColumnsOne";
+
+    NopHtml.AddTitleParts(T("PageTitle.ContactUs").Text);
+    NopHtml.AppendPageCssClassParts("html-contact-page");
+
+    var ar = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+}
+<div class="page contact-page madar-contact">
+    <div class="page-title">
+        <h1>@T("PageTitle.ContactUs")</h1>
+        <p class="madar-contact__subtitle">@(ar ? "عندك سؤال عن منتج أو طلب أو بطاقة هدية؟ احكيلنا وفريقنا برد عليك بأقرب وقت." : "Questions about a product, an order or a gift card? Message us and our team will get back to you soon.")</p>
+    </div>
+    <div class="page-body madar-contact__layout">
+        <aside class="madar-contact__aside">
+            <h2>@(ar ? "كيف بنقدر نساعدك؟" : "How can we help?")</h2>
+            @await Component.InvokeAsync(typeof(TopicBlockViewComponent), new { systemName = "ContactUs" })
+            <ul class="madar-contact__links">
+                <li>
+                    <a href="/nabd-shipping">
+                        <span class="madar-contact__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" focusable="false"><path d="M3 7h11v9H3z M14 10h4l3 3v3h-7z M7 18.5a1.5 1.5 0 1 0 0-.01 M17 18.5a1.5 1.5 0 1 0 0-.01" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" /></svg></span>
+                        <span><strong>@(ar ? "الشحن والإرجاع" : "Shipping and returns")</strong><small>@(ar ? "مدة التوصيل وسياسة الإرجاع" : "Delivery times and return policy")</small></span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/nabd-gifts">
+                        <span class="madar-contact__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" focusable="false"><path d="M3 9h18v4H3z M5 13h14v8H5z M12 9v12 M12 9C10 5 6.5 5 7 7.5S12 9 12 9zm0 0c2-4 5.5-4 5-1.5S12 9 12 9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" /></svg></span>
+                        <span><strong>@(ar ? "بطاقات الهدايا" : "Gift cards")</strong><small>@(ar ? "اشترِ بطاقة وابعثها لحدا بتحبه" : "Send a gift card to someone you care about")</small></span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/about-nabd-med">
+                        <span class="madar-contact__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" focusable="false"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M12 11v6 M12 7.5v.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg></span>
+                        <span><strong>@(ar ? "عن مدار ميد" : "About Madar Med")</strong><small>@(ar ? "مين إحنا وشو بنقدّم" : "Who we are and what we offer")</small></span>
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <section class="madar-contact__card">
+            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ContactUsTop, additionalData = Model })
+            @if (Model.SuccessfullySent)
+            {
+                <div class="madar-contact__sent" role="status">
+                    <div class="madar-contact__sent-badge" aria-hidden="true">
+                        <svg viewBox="0 0 48 48" width="34" height="34" focusable="false"><path d="M14 25.5l7 7L35 17" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                    </div>
+                    <h2>@(ar ? "وصلتنا رسالتك" : "Message received")</h2>
+                    <p>@Model.Result</p>
+                    <a class="button-1" href="@Url.RouteUrl(NopRouteNames.General.HOMEPAGE)">@(ar ? "رجوع للمتجر" : "Back to the store")</a>
+                </div>
+            }
+            else
+            {
+                <h2 class="madar-contact__form-title">@(ar ? "ابعتلنا رسالة" : "Send us a message")</h2>
+                <form asp-route="@NopRouteNames.General.CONTACT_US" method="post">
+                    <div asp-validation-summary="ModelOnly" class="message-error"></div>
+                    <section class="fieldset">
+                        <div class="form-fields">
+                            <div class="madar-contact__row">
+                                <div class="inputs">
+                                    <label asp-for="FullName"></label>
+                                    <input asp-for="FullName" placeholder="@T("ContactUs.FullName.Hint")" class="fullname" autocomplete="name" />
+                                    <nop-required />
+                                    <span asp-validation-for="FullName"></span>
+                                </div>
+                                <div class="inputs">
+                                    <label asp-for="Email"></label>
+                                    <input asp-for="Email" placeholder="@T("ContactUs.Email.Hint")" class="email" autocomplete="email" dir="ltr" />
+                                    <nop-required />
+                                    <span asp-validation-for="Email"></span>
+                                </div>
+                            </div>
+                            @if (Model.SubjectEnabled)
+                            {
+                                <div class="inputs">
+                                    <label asp-for="Subject"></label>
+                                    <input asp-for="Subject" placeholder="@T("ContactUs.Subject.Hint")" class="subject" />
+                                    <nop-required />
+                                    <span asp-validation-for="Subject"></span>
+                                </div>
+                            }
+                            <div class="inputs">
+                                <label asp-for="Enquiry"></label>
+                                <textarea asp-for="Enquiry" placeholder="@T("ContactUs.Enquiry.Hint")" class="enquiry" rows="6"></textarea>
+                                <nop-required />
+                                <span asp-validation-for="Enquiry"></span>
+                            </div>
+
+                            @if (Model.ContactFormAttributes.Count > 0)
+                            {
+                                @await Html.PartialAsync("_ContactFormAttributes", Model.ContactFormAttributes)
+                            }
+
+                            @if (Model.DisplayCaptcha)
+                            {
+                                <nop-captcha />
+                            }
+                        </div>
+                    </section>
+                    <section class="buttons">
+                        <button type="submit" name="send-email" class="button-1 contact-us-button">@T("ContactUs.Button")</button>
+                    </section>
+                </form>
+            }
+            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ContactUsBottom, additionalData = Model })
+        </section>
+    </div>
+</div>

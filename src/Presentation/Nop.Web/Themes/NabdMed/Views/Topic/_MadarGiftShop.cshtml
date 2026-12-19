@@ -1,0 +1,49 @@
+@model TopicModel
+@inject Nop.Core.IWorkContext MedWorkContext
+@{
+    var ar = (await MedWorkContext.GetWorkingLanguageAsync()).Rtl;
+    int[] values = [25, 50, 100];
+    var amounts = ar ? new[] { "٢٥", "٥٠", "١٠٠" } : new[] { "25", "50", "100" };
+    var arrow = ar ? "←" : "→";
+}
+<div class="page madar-gift-shop">
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CustomerTopicDetailsTop, additionalData = Model })
+    <section class="madar-gift-hero" aria-labelledby="gift-title">
+        <div class="madar-gift-intro">
+            <h1 id="gift-title">@(ar ? "بطاقات الهدايا" : "Gift cards")</h1>
+            <p>@(ar ? "اختر قيمة الهدية واترك للمستلم اختيار ما يحتاجه من مدار ميد." : "Choose a value and let them pick what they need from Madar Med.")</p>
+            <a class="med-button" href="#gift-values">@(ar ? "اختر قيمة الهدية" : "Choose a gift card") <span aria-hidden="true">@arrow</span></a>
+        </div>
+        <img class="madar-gift-photo" src="~/Themes/NabdMed/Content/images/madar-gifts.webp" alt="" fetchpriority="high" />
+    </section>
+
+    <section id="gift-values" class="madar-gift-values" aria-labelledby="gift-values-title">
+        <h2 id="gift-values-title">@(ar ? "اختر القيمة" : "Choose an amount")</h2>
+        <p>@(ar ? "أضف اسم المستلم وبريده في صفحة البطاقة. بعد تفعيلها، يستخدم رمزها للدفع في المتجر." : "Add the recipient’s name and email on the card page. They can redeem the code at checkout once the card is activated.")</p>
+        <div class="madar-gift-grid">
+            @for (var i = 0; i < values.Length; i++)
+            {
+                <a class="madar-gift-option" href="@Url.Content($"~/nabd-gift-{values[i]}")" aria-label="@(ar ? $"بطاقة هدية بقيمة {amounts[i]} دينار" : $"Buy a {values[i]} JOD gift card")">
+                    <span class="madar-gift-face madar-gift-face--@i">
+                        <span class="madar-gift-signature"><img src="~/Themes/NabdMed/Content/images/madar-mark.png" width="32" height="32" alt="" /> <b>MADAR MED</b></span>
+                        <span class="madar-gift-value"><strong>@amounts[i]</strong> @(ar ? "د.أ." : "JOD")</span>
+                    </span>
+                    <span class="madar-gift-buy">@(ar ? "اختر هذه البطاقة" : "Choose this card") <span aria-hidden="true">@arrow</span></span>
+                </a>
+            }
+        </div>
+    </section>
+
+    <section class="madar-vouchers" aria-labelledby="voucher-title">
+        <div>
+            <h2 id="voucher-title">@(ar ? "قسائم الخصم" : "Discount vouchers")</h2>
+            <p>@(ar ? "أدخل أحد الكودين في سلة التسوق قبل الدفع." : "Enter one of these codes in your cart before checkout.")</p>
+            <a href="@Url.RouteUrl(NopRouteNames.General.CART)">@(ar ? "افتح السلة" : "View cart") <span aria-hidden="true">@arrow</span></a>
+        </div>
+        <dl>
+            <div><dt><kbd dir="ltr">NABD10</kbd></dt><dd>@(ar ? "خصم ١٠٪" : "10% off")</dd></div>
+            <div><dt><kbd dir="ltr">NABD5</kbd></dt><dd>@(ar ? "خصم ٥ دنانير" : "5 JOD off")</dd></div>
+        </dl>
+    </section>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CustomerTopicDetailsBottom, additionalData = Model })
+</div>

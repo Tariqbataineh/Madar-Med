@@ -1,0 +1,138 @@
+﻿{
+  "InstalledPluginNames": [
+    "Obsolete field, using only for compatibility"
+  ],
+  "InstalledPlugins": [
+    {
+      "SystemName": "Payments.PayPalCommerce",
+      "Version": "5.00.7"
+    },
+    {
+      "SystemName": "AIRecommendation.GoogleAI",
+      "Version": "5.00.01"
+    },
+    {
+      "SystemName": "DiscountRequirement.MustBeAssignedToCustomerRole",
+      "Version": "5.00.3"
+    },
+    {
+      "SystemName": "CurrencyExchange.ECB",
+      "Version": "5.00.3"
+    },
+    {
+      "SystemName": "Feed.ChatGptShopping",
+      "Version": "5.00.2"
+    },
+    {
+      "SystemName": "Misc.Brevo",
+      "Version": "5.00.7"
+    },
+    {
+      "SystemName": "Misc.Dynamics365",
+      "Version": "5.00.3"
+    },
+    {
+      "SystemName": "Misc.Forums",
+      "Version": "5.00.9"
+    },
+    {
+      "SystemName": "Misc.News",
+      "Version": "5.00.8"
+    },
+    {
+      "SystemName": "Misc.NopMobileApp",
+      "Version": "5.00.3"
+    },
+    {
+      "SystemName": "Misc.OmnibusDirective",
+      "Version": "5.00.3"
+    },
+    {
+      "SystemName": "Misc.Omnisend",
+      "Version": "5.00.6"
+    },
+    {
+      "SystemName": "Misc.Polls",
+      "Version": "5.00.5"
+    },
+    {
+      "SystemName": "Misc.PowerBI",
+      "Version": "5.00.3"
+    },
+    {
+      "SystemName": "Misc.PunchOut",
+      "Version": "5.00.3"
+    },
+    {
+      "SystemName": "Misc.RFQ",
+      "Version": "5.00.19"
+    },
+    {
+      "SystemName": "Misc.WebApi.Frontend",
+      "Version": "5.00.3"
+    },
+    {
+      "SystemName": "Misc.Zettle",
+      "Version": "5.00.6"
+    },
+    {
+      "SystemName": "MultiFactorAuth.GoogleAuthenticator",
+      "Version": "5.00.8"
+    },
+    {
+      "SystemName": "Payments.CheckMoneyOrder",
+      "Version": "5.00.3"
+    },
+    {
+      "SystemName": "Pickup.PickupInStore",
+      "Version": "5.00.8"
+    },
+    {
+      "SystemName": "Search.Lucene",
+      "Version": "5.00.3"
+    },
+    {
+      "SystemName": "Shipping.FixedByWeightByTotal",
+      "Version": "5.00.9"
+    },
+    {
+      "SystemName": "Shipping.UPS",
+      "Version": "5.00.5"
+    },
+    {
+      "SystemName": "Sms.Twilio",
+      "Version": "5.00.2"
+    },
+    {
+      "SystemName": "Tax.Avalara",
+      "Version": "5.00.10"
+    },
+    {
+      "SystemName": "Tax.FixedOrByCountryStateZip",
+      "Version": "5.00.5"
+    },
+    {
+      "SystemName": "Widgets.FacebookPixel",
+      "Version": "5.00.5"
+    },
+    {
+      "SystemName": "Widgets.GoogleAnalytics",
+      "Version": "5.00.6"
+    },
+    {
+      "SystemName": "Widgets.Jotform",
+      "Version": "5.00.0"
+    },
+    {
+      "SystemName": "Widgets.Swiper",
+      "Version": "5.00.6"
+    },
+    {
+      "SystemName": "ExternalAuth.Facebook",
+      "Version": "5.00.5"
+    }
+  ],
+  "PluginNamesToUninstall": [],
+  "PluginNamesToDelete": [],
+  "PluginNamesToInstall": []
+}

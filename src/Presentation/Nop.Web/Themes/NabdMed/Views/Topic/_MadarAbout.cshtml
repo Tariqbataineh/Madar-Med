@@ -1,0 +1,52 @@
+@model TopicModel
+@inject Nop.Core.IWorkContext MedWorkContext
+@{
+    var ar = (await MedWorkContext.GetWorkingLanguageAsync()).Rtl;
+    var arrow = ar ? "←" : "→";
+    var departments = new[]
+    {
+        ("vital-signs", ar ? "أجهزة القياس" : "Monitoring devices", ar ? "أجهزة قياس الضغط والسكر والحرارة والأكسجين." : "Blood pressure, glucose, temperature and pulse oximetry.", "monitoring.webp"),
+        ("respiratory-care", ar ? "العناية التنفسية" : "Respiratory care", ar ? "أجهزة رذاذ ومرطّبات وملحقات للرعاية المنزلية." : "Nebulisers, humidifiers and home care accessories.", "respiratory.webp"),
+        ("mobility-support", ar ? "مساعدات الحركة" : "Mobility and support", ar ? "كراسٍ متحركة ومشايات وعكازات للاستخدام اليومي." : "Wheelchairs, rollators and walking aids.", "mobility.webp"),
+        ("first-aid", ar ? "الإسعافات والمستلزمات" : "First aid and supplies", ar ? "حقائب إسعاف وشاش وضمادات وقفازات وكمامات." : "First aid kits, dressings, gauze, gloves and masks.", "first-aid.webp")
+    };
+}
+<article class="page madar-about">
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CustomerTopicDetailsTop, additionalData = Model })
+    <header class="madar-gift-hero madar-about-hero">
+        <div class="madar-gift-intro">
+            <h1>@(ar ? "عن مدار ميد" : "About Madar Med")</h1>
+            <p>@(ar ? "متجر للأجهزة الطبية ومستلزمات الرعاية المنزلية. جمعنا أدوات القياس والعناية التنفسية والحركة والإسعاف في أربعة أقسام تسهّل عليك العثور على ما تحتاجه." : "Madar Med brings medical equipment and home care supplies together in four departments, so you can find and compare what you need.")</p>
+            <a class="med-button" href="#about-departments">@(ar ? "تصفّح الأقسام" : "Explore departments") <span aria-hidden="true">@arrow</span></a>
+        </div>
+        <img class="madar-gift-photo" src="~/Themes/NabdMed/Content/images/madar-hero.webp" alt="" fetchpriority="high" />
+    </header>
+
+    <section class="madar-about-section" id="about-departments" aria-labelledby="about-departments-title">
+        <h2 id="about-departments-title">@(ar ? "ماذا تجد في مدار ميد؟" : "What you’ll find at Madar Med")</h2>
+        <div class="med-department-grid">
+            @foreach (var (slug, title, detail, image) in departments)
+            {
+                <a class="med-department" href="@Url.Content($"~/{slug}")">
+                    <img src="@Url.Content($"~/Themes/NabdMed/Content/images/{image}")" alt="" loading="lazy" width="314" height="314" />
+                    <h3>@title <span aria-hidden="true">@arrow</span></h3>
+                    <p>@detail</p>
+                </a>
+            }
+        </div>
+    </section>
+
+    <section class="madar-about-section madar-about-help" aria-labelledby="about-help-title">
+        <div>
+            <h2 id="about-help-title">@(ar ? "قبل ما تطلب" : "Before you order")</h2>
+            <p>@(ar ? "قارن بين تفاصيل المنتجات والملحقات المذكورة، وتأكد من السعر المعروض على صفحة المنتج. تقدر تشوف خيارات التوصيل وتكلفتها بعد إدخال عنوانك أثناء إتمام الطلب." : "Compare product details and included accessories, then check the current price on the product page. Delivery options and charges appear after you enter your address at checkout.")</p>
+            <a href="/nabd-shipping">@(ar ? "الشحن والإرجاع" : "Shipping and returns") <span aria-hidden="true">@arrow</span></a>
+        </div>
+        <div>
+            <h2>@(ar ? "عندك سؤال عن طلب؟" : "Need help with an order?")</h2>
+            <p>@(ar ? "إذا عندك سؤال عن منتج أو طلب، ابعتلنا من صفحة التواصل. اذكر اسم المنتج أو رقم الطلب حتى نعرف كيف نساعدك." : "Send us a message with the product name or order number so we can help with your question.")</p>
+            <a href="/contactus">@(ar ? "تواصل معنا" : "Contact us") <span aria-hidden="true">@arrow</span></a>
+        </div>
+    </section>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CustomerTopicDetailsBottom, additionalData = Model })
+</article>

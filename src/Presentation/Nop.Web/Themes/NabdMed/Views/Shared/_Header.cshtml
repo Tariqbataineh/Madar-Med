@@ -1,0 +1,44 @@
+@inject Nop.Core.IWorkContext MadarWorkContext
+@{
+    var ar = (await MadarWorkContext.GetWorkingLanguageAsync()).Rtl;
+}
+<header class="header med-header madar-header">
+    <a class="skip" href="#main">@T("Header.SkipNavigation.Text")</a>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderBefore })
+    <div class="madar-header-inner">
+        @await Html.PartialAsync("_MadarBrand")
+        <details class="madar-department-menu" data-madar-disclosure>
+            <summary>@(ar ? "الأقسام" : "Departments") @await Html.PartialAsync("_MadarIcon", "down")</summary>
+            <nav class="madar-menu-panel" aria-label="@(ar ? "أقسام المتجر" : "Store departments")">
+                @foreach (var department in MadarDepartment.All)
+                {
+                    <a href="@Url.Content($"~/{department.Slug}")">@department.Title(ar) @await Html.PartialAsync("_MadarIcon", "chevron")</a>
+                }
+                <a href="@Url.Content("~/nabd-gifts")">@(ar ? "بطاقات الهدايا" : "Gift cards") @await Html.PartialAsync("_MadarIcon", "chevron")</a>
+                <a href="@Url.RouteUrl("MadarAllProducts")">@(ar ? "جميع المنتجات" : "All products") @await Html.PartialAsync("_MadarIcon", "chevron")</a>
+            </nav>
+        </details>
+        <div role="search" class="search-box store-search-box">
+            @await Component.InvokeAsync(typeof(SearchBoxViewComponent))
+        </div>
+        <div class="header-links-wrapper madar-header-links">
+            @await Component.InvokeAsync(typeof(HeaderLinksViewComponent))
+            <dialog class="madar-cart-drawer" aria-labelledby="madar-cart-drawer-title" id="madar-cart-drawer">
+                <div class="madar-drawer-heading">
+                    <h2 id="madar-cart-drawer-title">@(ar ? "سلة التسوق" : "Shopping cart")</h2>
+                    <form method="dialog"><button type="submit" aria-label="@(ar ? "إغلاق السلة" : "Close cart")">×</button></form>
+                </div>
+                @await Component.InvokeAsync(typeof(FlyoutShoppingCartViewComponent))
+                <a class="madar-button madar-drawer-cart-link" href="@Url.RouteUrl(NopRouteNames.General.CART)">@(ar ? "فتح سلة التسوق" : "Open shopping cart")</a>
+            </dialog>
+        </div>
+        <details class="madar-store-preferences" data-madar-disclosure>
+            <summary aria-label="@(ar ? "اللغة والعملة" : "Language and currency")">@(ar ? "AR" : "EN") @await Html.PartialAsync("_MadarIcon", "down")</summary>
+            <div class="madar-menu-panel madar-selectors">
+                @await Component.InvokeAsync(typeof(LanguageSelectorViewComponent))
+                @await Component.InvokeAsync(typeof(CurrencySelectorViewComponent))
+            </div>
+        </details>
+    </div>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderAfter })
+</header>

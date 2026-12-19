@@ -1,0 +1,11 @@
+﻿{
+  "Group": "Payment methods",
+  "FriendlyName": "MyFatoorah",
+  "SystemName": "Payments.MyFatoorah",
+  "Version": "1.0.1",
+  "SupportedVersions": [ "4.60" ],
+  "Author": "MyFatoorah",
+  "DisplayOrder": 1,
+  "FileName": "Nop.Plugin.Payments.MyFatoorah.dll",
+  "Description": "This plugin allows paying with MyFatoorah"
+}

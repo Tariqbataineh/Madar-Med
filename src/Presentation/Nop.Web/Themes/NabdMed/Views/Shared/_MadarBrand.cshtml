@@ -1,0 +1,11 @@
+@inject Nop.Core.IWorkContext MadarWorkContext
+@{
+    var ar = (await MadarWorkContext.GetWorkingLanguageAsync()).Rtl;
+}
+<a class="med-brand madar-brand" href="@Url.RouteUrl(NopRouteNames.General.HOMEPAGE)" aria-label="@(ar ? "مدار ميد، الرئيسية" : "Madar Med home")">
+    <span class="madar-signet" aria-hidden="true"></span>
+    <span class="madar-wordmark">
+        <b>@(ar ? "مدار ميد" : "MADAR MED")</b>
+        <small>@(ar ? "أجهزة ومستلزمات طبية" : "MEDICAL SUPPLIES")</small>
+    </span>
+</a>
